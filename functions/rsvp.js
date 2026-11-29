@@ -8,11 +8,14 @@
  * Sheet layout — one row per guest, tied together by submission_id:
  *   submission_id | submitted_at | guest_name | guest_email | is_primary_guest |
  *   attending | dietary | party_size
- * ...plus accommodation | rooms | nights, but only for sites whose RSVP page
- * has onsiteAccommodation: true — those form fields don't exist on sites
- * without on-site rooms to book, so this function omits the columns entirely
- * there rather than writing them blank. Make sure each site's own Sheet
- * header row matches which columns its submissions send.
+ * ...plus optional columns, present only for sites whose RSVP page opts into
+ * them — those form fields don't exist in the markup on sites that don't, so
+ * this function omits the columns entirely there rather than writing them
+ * blank. Make sure each site's own Sheet header row matches which columns its
+ * submissions send:
+ *   - accommodation | rooms | nights        (onsiteAccommodation: true)
+ *   - menu                                  (setMenuEnabled: true; per-guest, like dietary)
+ *   - song_request                          (songRequestEnabled: true; one per submission, repeated on every guest row like attending/party_size)
  *
  * Environment variables (Pages dashboard → Settings → Environment Variables,
  * set separately for Production vs Preview so test submissions never land in
@@ -66,12 +69,17 @@ export async function onRequestPost(context) {
   const rooms = data.get('rooms') || '';
   const nights = data.get('nights') || '';
 
-  const guests = [{ name, email, dietary, isPrimary: true }];
+  const hasMenu = data.has('menu');
+  const hasSongRequest = data.has('song_request');
+  const songRequest = (data.get('song_request') || '').trim();
+
+  const guests = [{ name, email, dietary, menu: (data.get('menu') || '').trim(), isPrimary: true }];
   for (let i = 1; data.get(`guest_${i}_name`); i++) {
     guests.push({
       name: (data.get(`guest_${i}_name`) || '').trim(),
       email: '',
       dietary: (data.get(`guest_${i}_dietary`) || '').trim(),
+      menu: (data.get(`guest_${i}_menu`) || '').trim(),
       isPrimary: false,
     });
   }
@@ -83,6 +91,8 @@ export async function onRequestPost(context) {
   const rows = guests.map(g => {
     const row = [submissionId, submittedAt, g.name, g.email, g.isPrimary ? 'yes' : 'no', attending, g.dietary, partySize];
     if (hasAccommodation) row.push(accommodation, rooms, nights);
+    if (hasMenu) row.push(g.menu);
+    if (hasSongRequest) row.push(songRequest);
     return row;
   });
 

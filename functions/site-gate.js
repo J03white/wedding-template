@@ -68,8 +68,10 @@ async function fetchHomepageAssets(env) {
     const res = await env.ASSETS.fetch(new Request('https://internal/'));
     if (!res.ok) return {};
     const html = await res.text();
-    const heroMatch = html.match(/<div class="hero__bg"[\s\S]*?<img src="([^"]+)"/);
-    const cssMatch = html.match(/<link rel="stylesheet" href="([^"]+)"/);
+    // Attribute quoting varies with minification (quoted when unminified,
+    // bare when `hugo --minify` strips them) — tolerate both.
+    const heroMatch = html.match(/<div class=["']?hero__bg["']?[\s\S]*?<img src=["']?([^"'\s>]+)["']?/);
+    const cssMatch = html.match(/<link rel=["']?stylesheet["']? href=["']?([^"'\s>]+)["']?/);
     return {
       heroImage: heroMatch ? heroMatch[1] : null,
       stylesheet: cssMatch ? cssMatch[1] : null,
