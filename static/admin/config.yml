@@ -49,6 +49,16 @@ collections:
           - { label: "Highlight Colour (labels, borders)", name: color_accent, widget: color, required: false }
           - { label: Background Colour, name: color_background, widget: color, required: false }
 
+  # ── Features ────────────────────────────────────────────────────────────────
+  - name: features
+    label: Features
+    files:
+      - name: features
+        label: Feature Toggles
+        file: data/features.yaml
+        fields:
+          - { label: "Photo Upload Enabled (turn on once Dropbox/Drive credentials are set)", name: photoUploadEnabled, widget: boolean, default: false }
+
   # ── Homepage ────────────────────────────────────────────────────────────────
   - name: homepage
     label: Homepage
@@ -256,6 +266,21 @@ collections:
             widget: text
             required: false
             hint: "Shown above the room-booking question, e.g. room prices and what's included. Only used when the toggle above is on."
+          - label: Offer a set menu choice?
+            name: setMenuEnabled
+            widget: boolean
+            default: false
+            hint: "Turn on to ask each guest (primary + any additional guests) to pick a meal option."
+          - label: Menu Options
+            name: menuOptions
+            widget: list
+            required: false
+            hint: "One entry per option, e.g. Chicken / Fish / Vegetarian. Only used when the toggle above is on."
+          - label: Ask for a song request?
+            name: songRequestEnabled
+            widget: boolean
+            default: true
+            hint: "On by default for every new site. Turn off if this couple doesn't want to ask guests what song they'd like played for them to dance to."
 
   # ── RSVP Thank You Page ─────────────────────────────────────────────────────
   # Shown after a guest submits the RSVP form (rsvp.js redirects here on success).

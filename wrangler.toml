@@ -1,6 +1,7 @@
 name = "PLACEHOLDER_WORKER_NAME"
 compatibility_date = "2025-01-01"
 main = "src/worker.js"
+account_id = "9b316dd18414428d06718ac1b2d5124a"
 
 [assets]
 directory = "./public"

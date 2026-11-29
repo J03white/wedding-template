@@ -11,6 +11,12 @@
   var submitBtn       = document.getElementById('submit-btn');
   var errorMsg        = document.getElementById('rsvp-error');
   var MAX_GUESTS      = parseInt(form.dataset.maxGuests || '8', 10);
+  var menuEnabled     = form.dataset.menuEnabled === 'true';
+  var menuOptionsHTML = '';
+  if (menuEnabled) {
+    var menuTemplate = document.getElementById('menu-options-template');
+    if (menuTemplate) menuOptionsHTML = menuTemplate.innerHTML;
+  }
 
   var accommodationYes    = document.getElementById('accommodation-yes');
   var accommodationNo     = document.getElementById('accommodation-no');
@@ -157,6 +163,12 @@
     var num = current + 1;
     var row = document.createElement('div');
     row.className = 'guest-row';
+    var menuFieldHTML = menuEnabled
+      ? '<div class="form-group">' +
+          '<label class="form-label" for="guest_' + num + '_menu">Meal choice</label>' +
+          '<select class="form-input" id="guest_' + num + '_menu" name="guest_' + num + '_menu">' + menuOptionsHTML + '</select>' +
+        '</div>'
+      : '';
     row.innerHTML =
       '<div class="guest-row__header">' +
         '<span class="guest-row__num">Additional Guest ' + num + '</span>' +
@@ -171,6 +183,7 @@
           '<label class="form-label" for="guest_' + num + '_dietary">Dietary requirements <span class="optional">(optional)</span></label>' +
           '<input class="form-input" type="text" id="guest_' + num + '_dietary" name="guest_' + num + '_dietary" placeholder="None / vegetarian / vegan / gluten-free…">' +
         '</div>' +
+        menuFieldHTML +
       '</div>';
 
     row.querySelector('.guest-row__remove').addEventListener('click', function () {

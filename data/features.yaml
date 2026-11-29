@@ -1,0 +1,5 @@
+# Feature toggles, editable via the CMS ("Features").
+# Turn a feature on once its backend credentials are actually configured —
+# the page/nav link stays hidden (or shows a placeholder) until then, so a
+# couple never lands on a page that just errors out.
+photoUploadEnabled: false

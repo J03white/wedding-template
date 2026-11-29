@@ -19,6 +19,7 @@
             action="/rsvp"
             method="POST"
             data-max-guests="{{ $maxGuests }}"
+            data-menu-enabled="{{ if .Params.setMenuEnabled }}true{{ else }}false{{ end }}"
             data-thank-you-url="{{ "rsvp/thank-you/" | absURL }}">
 
         {{/* Honeypot — invisible to guests, bots fill every field blindly */}}
@@ -64,12 +65,35 @@
               Your dietary requirements
               <span class="optional">(optional)</span>
             </h2>
-            <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-group"{{ if .Params.setMenuEnabled }} style="margin-bottom: 1rem;"{{ else }} style="margin-bottom: 0;"{{ end }}>
               <label class="form-label" for="dietary">Any dietary requirements or food allergies?</label>
               <input class="form-input" type="text" id="dietary" name="dietary"
                      placeholder="None / vegetarian / vegan / gluten-free / nut allergy…">
             </div>
+
+            {{/* ── Set menu choice (primary guest) ───────────── */}}
+            {{ if .Params.setMenuEnabled }}
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="menu">Meal choice</label>
+              <select class="form-input" id="menu" name="menu">
+                {{ range .Params.menuOptions }}
+                <option value="{{ . }}">{{ . }}</option>
+                {{ end }}
+              </select>
+            </div>
+            {{ end }}
           </div>
+
+          {{/* Template JS clones for each additional guest's menu <select> —
+               keeps the option list in one Hugo-rendered place rather than
+               duplicating .Params.menuOptions into assets/js/rsvp.js. */}}
+          {{ if .Params.setMenuEnabled }}
+          <template id="menu-options-template">
+            {{ range .Params.menuOptions }}
+            <option value="{{ . }}">{{ . }}</option>
+            {{ end }}
+          </template>
+          {{ end }}
 
           {{/* ── Additional guests ──────────────────────────── */}}
           <div class="rsvp-section">
@@ -127,6 +151,21 @@
                          min="1" max="7" placeholder="1">
                 </div>
               </div>
+            </div>
+          </div>
+          {{ end }}
+
+          {{/* ── Song request ─────────────────────────────────── */}}
+          {{ if .Params.songRequestEnabled }}
+          <div class="rsvp-section rsvp-section--alt">
+            <h2 class="rsvp-section__title">
+              Song Request
+              <span class="optional">(optional)</span>
+            </h2>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="song_request">What song would get you on the dance floor?</label>
+              <input class="form-input" type="text" id="song_request" name="song_request"
+                     placeholder="Artist – Song title">
             </div>
           </div>
           {{ end }}

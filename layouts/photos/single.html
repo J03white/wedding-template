@@ -10,6 +10,15 @@
   </div>
 </section>
 
+{{ if not .Site.Data.features.photoUploadEnabled }}
+<section class="section">
+  <div class="section__inner">
+    <div class="rsvp-wrap">
+      <p>Photo uploads aren't open yet — check back closer to the big day!</p>
+    </div>
+  </div>
+</section>
+{{ else }}
 <section class="section">
   <div class="section__inner">
     <div class="rsvp-wrap">
@@ -74,5 +83,6 @@
     </div>
   </div>
 </section>
+{{ end }}
 
 {{ end }}
