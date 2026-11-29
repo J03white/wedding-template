@@ -8,6 +8,13 @@
   </div>
 </section>
 
+{{ if not .Site.Data.features.accommodationPageEnabled }}
+<section class="section">
+  <div class="section__inner">
+    <p>We don't have accommodation details to share — check the Travel page for getting here and back.</p>
+  </div>
+</section>
+{{ else }}
 <section class="section">
   <div class="section__inner">
 
@@ -70,5 +77,6 @@
 
   </div>
 </section>
+{{ end }}
 
 {{ end }}

@@ -3,3 +3,8 @@
 # the page/nav link stays hidden (or shows a placeholder) until then, so a
 # couple never lands on a page that just errors out.
 photoUploadEnabled: false
+# On by default — every site ships with the Accommodation page/nav link
+# unless a couple has no accommodation info to offer at all (not just no
+# on-site rooms — that's content/rsvp.md's separate onsiteAccommodation,
+# which only controls the RSVP form's room-booking question).
+accommodationPageEnabled: true

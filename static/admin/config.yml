@@ -58,6 +58,7 @@ collections:
         file: data/features.yaml
         fields:
           - { label: "Photo Upload Enabled (turn on once Dropbox/Drive credentials are set)", name: photoUploadEnabled, widget: boolean, default: false }
+          - { label: "Accommodation Page Enabled (on by default — turn off if this couple has no accommodation info to share at all)", name: accommodationPageEnabled, widget: boolean, default: true }
 
   # ── Homepage ────────────────────────────────────────────────────────────────
   - name: homepage

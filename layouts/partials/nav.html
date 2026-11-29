@@ -11,6 +11,7 @@
     <ul class="nav__links" id="nav-links" role="list">
       {{ range .Site.Menus.main }}
       {{ if and (eq .Name "Photos") (not $.Site.Data.features.photoUploadEnabled) }}{{ continue }}{{ end }}
+      {{ if and (eq .Name "Accommodation") (not $.Site.Data.features.accommodationPageEnabled) }}{{ continue }}{{ end }}
       {{ $isActive := or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }}
       <li>
         <a href="{{ .URL | relLangURL }}"
