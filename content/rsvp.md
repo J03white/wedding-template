@@ -11,4 +11,5 @@ menuOptions:
   - "Fish"
   - "Vegetarian"
 songRequestEnabled: true
+allowAdditionalGuests: true
 ---

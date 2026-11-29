@@ -281,6 +281,11 @@ collections:
             widget: boolean
             default: true
             hint: "On by default for every new site. Turn off if this couple doesn't want to ask guests what song they'd like played for them to dance to."
+          - label: Allow guests to add additional guests (plus-ones)?
+            name: allowAdditionalGuests
+            widget: boolean
+            default: true
+            hint: "Turn off for a strict named guest list with no plus-ones — hides the 'Add a guest' button and additional-guest fields entirely."
 
   # ── RSVP Thank You Page ─────────────────────────────────────────────────────
   # Shown after a guest submits the RSVP form (rsvp.js redirects here on success).

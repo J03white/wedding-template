@@ -96,6 +96,13 @@
           {{ end }}
 
           {{/* ── Additional guests ──────────────────────────── */}}
+          {{/* Off for sites with a strict named guest list and no plus-ones.
+               rsvp.js's JS is already null-safe around every one of these
+               elements (guestList/addGuestBtn/guestCount all checked with
+               `if (...)` before use), so omitting this block entirely needs
+               no JS changes — a guest simply can't add anyone beyond
+               themselves, same end state as if the button were never clicked. */}}
+          {{ if .Params.allowAdditionalGuests }}
           <div class="rsvp-section">
             <div class="rsvp-section__header-row">
               <h2 class="rsvp-section__title">Additional guests</h2>
@@ -114,6 +121,7 @@
               + Add a guest
             </button>
           </div>
+          {{ end }}
 
           {{/* ── Accommodation ──────────────────────────────── */}}
           {{/* Only shown when the venue itself offers on-site rooms to book. */}}

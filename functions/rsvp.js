@@ -11,11 +11,16 @@
  * ...plus optional columns, present only for sites whose RSVP page opts into
  * them — those form fields don't exist in the markup on sites that don't, so
  * this function omits the columns entirely there rather than writing them
- * blank. Make sure each site's own Sheet header row matches which columns its
- * submissions send:
+ * blank:
  *   - accommodation | rooms | nights        (onsiteAccommodation: true)
  *   - menu                                  (setMenuEnabled: true; per-guest, like dietary)
  *   - song_request                          (songRequestEnabled: true; one per submission, repeated on every guest row like attending/party_size)
+ *
+ * The header row (and which optional columns it includes) is set
+ * automatically the first time the sheet is used — see ensureHeaderRow()
+ * below. It only ever writes a header into a completely empty row 1; an
+ * existing header (even one that doesn't match, or a couple's own manual
+ * edit) is never touched, so there's no risk of clobbering real data.
  *
  * Environment variables (Pages dashboard → Settings → Environment Variables,
  * set separately for Production vs Preview so test submissions never land in
@@ -96,9 +101,16 @@ export async function onRequestPost(context) {
     return row;
   });
 
+  const headerRow = ['submission_id', 'submitted_at', 'guest_name', 'guest_email', 'is_primary_guest', 'attending', 'dietary', 'party_size'];
+  if (hasAccommodation) headerRow.push('accommodation', 'rooms', 'nights');
+  if (hasMenu) headerRow.push('menu');
+  if (hasSongRequest) headerRow.push('song_request');
+
   try {
+    const sheetTab = env.GOOGLE_SHEET_TAB || DEFAULT_SHEET_TAB;
     const accessToken = await getGoogleAccessToken(env.GOOGLE_SERVICE_ACCOUNT_EMAIL, env.GOOGLE_PRIVATE_KEY);
-    await appendRows(env.GOOGLE_SHEET_ID, env.GOOGLE_SHEET_TAB || DEFAULT_SHEET_TAB, accessToken, rows);
+    await ensureHeaderRow(env.GOOGLE_SHEET_ID, sheetTab, accessToken, headerRow);
+    await appendRows(env.GOOGLE_SHEET_ID, sheetTab, accessToken, rows);
   } catch (err) {
     return json({ ok: false, error: 'sheet_append_failed' }, 502);
   }
@@ -155,6 +167,33 @@ async function getGoogleAccessToken(serviceAccountEmail, privateKeyPem) {
   if (!res.ok) throw new Error(`token exchange failed: ${res.status}`);
   const { access_token } = await res.json();
   return access_token;
+}
+
+// Writes `headerRow` into row 1 only if it's currently completely empty —
+// a brand-new sheet with no header yet. Never overwrites an existing header,
+// even a mismatched one, so a couple's own customization (or an already-live
+// sheet) is never at risk.
+async function ensureHeaderRow(sheetId, sheetTab, accessToken, headerRow) {
+  const readRange = encodeURIComponent(`${sheetTab}!A1:1`);
+  const readRes = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${readRange}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  if (!readRes.ok) throw new Error(`header read failed: ${readRes.status} ${await readRes.text()}`);
+  const { values } = await readRes.json();
+  const hasExistingHeader = Array.isArray(values) && values.length > 0 && values[0].length > 0;
+  if (hasExistingHeader) return;
+
+  const writeRange = encodeURIComponent(`${sheetTab}!A1`);
+  const writeRes = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${writeRange}?valueInputOption=RAW`,
+    {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [headerRow] }),
+    },
+  );
+  if (!writeRes.ok) throw new Error(`header write failed: ${writeRes.status} ${await writeRes.text()}`);
 }
 
 async function appendRows(sheetId, sheetTab, accessToken, rows) {
